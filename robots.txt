@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://achat-hiver-2026.eric-fortier.com/sitemap.xml
