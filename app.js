@@ -1,6 +1,21 @@
 (() => {
+  const language = document.documentElement.lang.startsWith('en') ? 'en' : 'fr';
+  const locale = language === 'en' ? 'en-CA' : 'fr-CA';
+  const copy = language === 'en'
+    ? {
+        higher: 'In this scenario, the estimated spring price is higher than the estimated price for buying now.',
+        lower: 'In this scenario, the estimated spring price is lower than the estimated price for buying now.',
+        open: 'Open menu',
+        close: 'Close menu',
+      }
+    : {
+        higher: 'Dans ce scénario, le prix estimé au printemps est supérieur à celui de votre scénario d’achat maintenant.',
+        lower: 'Dans ce scénario, le prix estimé au printemps est inférieur à celui de votre scénario d’achat maintenant.',
+        open: 'Ouvrir le menu',
+        close: 'Fermer le menu',
+      };
   const fields = ['asking-price', 'negotiation', 'growth', 'competition'].map((id) => document.getElementById(id));
-  const money = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+  const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
   const output = {
     savings: document.getElementById('savings-result'),
     today: document.getElementById('today-result'),
@@ -16,9 +31,7 @@
     output.today.textContent = money.format(todayPrice);
     output.spring.textContent = money.format(springPrice);
     output.savings.textContent = `${difference >= 0 ? '+' : '−'}${money.format(Math.abs(difference))}`;
-    output.summary.textContent = difference >= 0
-      ? 'Dans ce scénario, le prix estimé au printemps est supérieur à celui de votre scénario d’achat maintenant.'
-      : 'Dans ce scénario, le prix estimé au printemps est inférieur à celui de votre scénario d’achat maintenant.';
+    output.summary.textContent = difference >= 0 ? copy.higher : copy.lower;
   };
   fields.forEach((field) => field.addEventListener('input', calculate));
   calculate();
@@ -46,13 +59,13 @@
   mobileToggle.addEventListener('click', () => {
     const open = mobileToggle.getAttribute('aria-expanded') === 'true';
     mobileToggle.setAttribute('aria-expanded', String(!open));
-    mobileToggle.setAttribute('aria-label', open ? 'Ouvrir le menu' : 'Fermer le menu');
+    mobileToggle.setAttribute('aria-label', open ? copy.open : copy.close);
     menu.classList.toggle('is-mobile-open', !open);
     if (open) closeDropdowns(null);
   });
   menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
     mobileToggle.setAttribute('aria-expanded', 'false');
-    mobileToggle.setAttribute('aria-label', 'Ouvrir le menu');
+    mobileToggle.setAttribute('aria-label', copy.open);
     menu.classList.remove('is-mobile-open');
     closeDropdowns(null);
   }));
@@ -63,7 +76,7 @@
     if (event.key === 'Escape') {
       closeDropdowns(null);
       mobileToggle.setAttribute('aria-expanded', 'false');
-      mobileToggle.setAttribute('aria-label', 'Ouvrir le menu');
+      mobileToggle.setAttribute('aria-label', copy.open);
       menu.classList.remove('is-mobile-open');
     }
   });
